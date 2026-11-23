@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Viva.com Smart Checkout — Setup Guide</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 15mm 14mm; }
+  @page { @bottom-center { content: counter(page); } }
+
+  :root {
+    --ink: #16181d;
+    --ink-sub: #4a5059;
+    --ink-faint: #767d87;
+    --line: #dfe3e8;
+    --accent: #1d4ed8;
+    --accent-tint: #eef3ff;
+    --warn: #8a5a00;
+    --warn-tint: #fff6e5;
+    --warn-line: #f0c874;
+    --stop: #9b1c1c;
+    --stop-tint: #fdeced;
+    --stop-line: #efa8a8;
+    --ok: #10643a;
+    --ok-tint: #e9f6ef;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    font-size: 8.5pt;
+    line-height: 1.42;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 { line-height: 1.25; margin: 0; }
+
+  /*
+   * Two-column body.
+   *
+   * The guide is made of many short atomic blocks — callouts, lookup tables,
+   * numbered steps. Each one is `break-inside: avoid`, so in a single column a
+   * block that does not fit the remaining space jumps whole and strands the
+   * rest of the page; that was costing roughly a third of several pages. At
+   * half the measure a block is half as tall, so far fewer jump, and a column
+   * that does break only pushes content into the next column rather than onto
+   * a new sheet.
+   */
+  .flow {
+    column-count: 2;
+    column-gap: 8mm;
+    column-fill: auto;
+  }
+
+  /* ── Masthead ──
+     Previously a full-page cover with `page-break-after: always`, which spent a
+     whole A4 sheet on five lines of metadata. It is now a banner at the top of
+     page 1 and section 1 follows directly underneath. */
+  .cover {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 4mm;
+    margin-bottom: 5mm;
+  }
+  .cover .eyebrow {
+    font-size: 8.6pt;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cover h1 {
+    font-size: 19pt;
+    letter-spacing: -0.02em;
+    margin: 2mm 0 2.5mm;
+  }
+  .cover .sub {
+    font-size: 10.4pt;
+    color: var(--ink-sub);
+    max-width: 150mm;
+    line-height: 1.45;
+  }
+  .cover .meta {
+    margin-top: 3.5mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 7mm;
+    row-gap: 0.8mm;
+    font-size: 8.6pt;
+    color: var(--ink-sub);
+  }
+  .cover .meta b { color: var(--ink); font-weight: 600; }
+
+  /* ── Sections ── */
+  h2 {
+    font-size: 11.6pt;
+    column-span: all;
+    letter-spacing: -0.01em;
+    margin: 0 0 3mm;
+    padding-bottom: 1.8mm;
+    border-bottom: 2px solid var(--ink);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  /*
+   * Sections flow continuously.
+   *
+   * Each section used to begin with `page-break-before: always`, so six
+   * sections cost six fresh sheets no matter how short the previous one ended —
+   * two of them ran only a third of the way down. The guide is read start to
+   * finish, not jumped into by section, so a running layout loses nothing. The
+   * h2 rule above still keeps a heading from ending a page on its own.
+   */
+  .section { margin-top: 4mm; }
+  .section:first-of-type { margin-top: 0; }
+  h3 {
+    font-size: 9.6pt;
+    margin: 4mm 0 1.6mm;
+    color: var(--ink);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 8.6pt;
+    margin: 3.5mm 0 1.4mm;
+    color: var(--ink-sub);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 2.4mm; }
+  ul, ol { margin: 0 0 2.4mm; padding-left: 5.2mm; }
+  li { margin-bottom: 1.2mm; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 7.6pt;
+    background: #f1f3f6;
+    padding: 0.5mm 1.2mm;
+    border-radius: 2px;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  a { color: var(--accent); text-decoration: none; overflow-wrap: break-word; }
+
+  /* ── Steps ── */
+  /*
+   * Steps are NOT `page-break-inside: avoid`.
+   *
+   * Several steps are a heading plus a tall screenshot, and keeping the pair
+   * atomic pushed the whole step to the next page — leaving a third of a page
+   * blank and spreading Part B over two pages for no reason. The heading is
+   * instead glued to what follows with `break-after: avoid`, and each figure
+   * stays atomic on its own, which gives the same "no orphaned caption"
+   * guarantee without the wasted space.
+   */
+  .step { margin-bottom: 4.5mm; }
+  /*
+   * The head must not split. It is a flex row (numbered disc + title), and a
+   * column break through it sliced the disc in half and sent the title to the
+   * next column, leaving a severed half-circle alone at a column foot.
+   * `break-inside` keeps the row whole; `break-after` keeps it with its body.
+   */
+  .step-head {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .step-head {
+    display: flex;
+    align-items: baseline;
+    gap: 2.6mm;
+    margin-bottom: 1.8mm;
+  }
+  .step-num {
+    flex: 0 0 auto;
+    width: 6.4mm; height: 6.4mm;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 9pt;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-title { font-size: 9.2pt; font-weight: 650; }
+
+  figure {
+    margin: 2mm 0 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  figure img {
+    max-width: 100%;
+    /* Height cap, not just width: the portal captures are tall, and a figure
+       taller than the text block forces a break before it and strands the
+       remainder of the previous page. */
+    max-height: 80mm;
+    width: auto;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    display: block;
+  }
+  figure img.narrow { max-width: 100%; }
+  figure img.mid    { max-width: 100%; max-height: 70mm; }
+  /* The dashboard navigation shot is a full window; cap it so a step plus its
+     image still fits one page instead of pushing the next step over a break. */
+  /* Full-window captures stay legible only at full measure, so their figure
+     spans both columns. */
+  figure.wide-fig { column-span: all; margin: 2mm 0 3mm; }
+  figure.wide-fig img.wide { max-width: 142mm; max-height: 74mm; }
+  figcaption {
+    font-size: 7.3pt;
+    color: var(--ink-faint);
+    margin-top: 1.2mm;
+    margin-bottom: 1.5mm;
+  }
+
+  /* ── Callouts ── */
+  .note, .warn, .stop, .ok {
+    padding: 2.6mm 3.2mm;
+    border-radius: 3px;
+    margin: 2.8mm 0;
+    font-size: 8pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .note { background: var(--accent-tint); border-left: 3px solid var(--accent); }
+  .warn { background: var(--warn-tint); border-left: 3px solid var(--warn-line); }
+  .stop { background: var(--stop-tint); border-left: 3px solid var(--stop-line); }
+  .ok   { background: var(--ok-tint);   border-left: 3px solid var(--ok); }
+  .note .lbl, .warn .lbl, .stop .lbl, .ok .lbl {
+    display: block;
+    font-size: 8.2pt;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    margin-bottom: 1.4mm;
+  }
+  .note .lbl { color: var(--accent); }
+  .warn .lbl { color: var(--warn); }
+  .stop .lbl { color: var(--stop); }
+  .ok   .lbl { color: var(--ok); }
+  .note p:last-child, .warn p:last-child,
+  .stop p:last-child, .ok p:last-child { margin-bottom: 0; }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.9pt;
+    margin: 2mm 0 2.6mm;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  th {
+    text-align: left;
+    background: #f4f6f8;
+    font-weight: 650;
+    font-size: 7.5pt;
+    letter-spacing: .03em;
+    padding: 1.7mm 2.2mm;
+    border-bottom: 1.5px solid var(--line);
+  }
+  td {
+    padding: 1.7mm 2.2mm;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  td.wrap:first-child { white-space: normal; }
+
+  /*
+   * The two dialogs in Part B are narrow and sequential — stacking them left a
+   * half-empty page between steps 1 and 4. Side by side they fit one page and
+   * also read as what they are: two screens of the same short flow.
+   */
+  .pair {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5mm;
+    align-items: flex-start;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin: 2.4mm 0 3mm;
+  }
+  .pair figure { flex: 1 1 0; margin: 0; }
+  .pair figure img { max-width: 100%; max-height: 62mm; }
+
+  .toc li { margin-bottom: 1.4mm; }
+  .toc .t { font-weight: 600; }
+  .toc .d { color: var(--ink-faint); font-size: 8pt; }
+
+  .lede {
+    font-size: 9pt;
+    color: var(--ink-sub);
+    margin-bottom: 3.5mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  /* Widow/orphan control for ordinary prose in a narrow measure. */
+  p, li { orphans: 2; widows: 2; }
+  .footer-note {
+    margin-top: 5mm;
+    padding-top: 2.5mm;
+    border-top: 1px solid var(--line);
+    font-size: 7.4pt;
+    color: var(--ink-faint);
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────── COVER ───────────── -->
+<div class="cover">
+  <div class="eyebrow">Sciometa POS · Setup Guide</div>
+  <h1>Accepting online payments with Viva.com Smart Checkout</h1>
+  <div class="sub">
+    How to connect a Viva.com merchant account to Table Order (QR ordering)
+    so guests can pay from their own phone.
+  </div>
+  <div class="meta">
+    <div><b>Audience</b> &nbsp;Owners and managers setting up QR online payments</div>
+    <div><b>You will need</b> &nbsp;A Viva.com merchant account, and Owner access</div>
+    <div><b>Applies to</b> &nbsp;Sciometa POS — Self Order System → Table Order</div>
+    <div><b>Time required</b> &nbsp;About 20 minutes, plus Viva.com approval</div>
+    <div><b>Version</b> &nbsp;1.1 — November 2026</div>
+  </div>
+</div>
+
+<div class="flow">
+
+<!-- ───────────── OVERVIEW ───────────── -->
+<div class="section">
+  <h2>1. Before you start</h2>
+
+  <p class="lede">
+    Viva.com Smart Checkout lets your guests pay their table bill online by card,
+    straight from the QR ordering page. This guide takes you from a Viva.com
+    account to a working payment flow.
+  </p>
+
+  <h3>What this guide covers</h3>
+  <ul class="toc">
+    <li><span class="t">Part A — In the Viva.com portal.</span>
+      <span class="d">Create a payment source and collect three credentials.</span></li>
+    <li><span class="t">Part B — In the Sciometa POS dashboard.</span>
+      <span class="d">Enter those credentials and select Viva as the provider.</span></li>
+    <li><span class="t">Part C — Testing and go-live.</span>
+      <span class="d">Confirm a real payment reaches your account.</span></li>
+  </ul>
+  <p style="font-size:9.5pt;color:var(--ink-faint)">
+    Section 4 covers what to do if you cannot sign in to the Viva.com portal at all.
+  </p>
+
+  <h3>What you need first</h3>
+  <table>
+    <tr><th style="width:42%">Requirement</th><th>Notes</th></tr>
+    <tr>
+      <td class="wrap">A Viva.com merchant account</td>
+      <td>Already signed up and verified (KYC complete). This guide does not cover
+          opening an account — do that at <a href="https://www.viva.com">viva.com</a> first.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Online payments enabled</td>
+      <td>Your Viva.com account must have the <b>online payments</b> product active,
+          not only card terminals. See the warning below.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Owner access to the dashboard</td>
+      <td>Payment provider settings are restricted to the Owner role.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Your Table Order web address</td>
+      <td>Normally <code>pos.sciometa.com</code>. If your ordering page is on a
+          different domain, ask Sciometa support before Step&nbsp;A2.</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <span class="lbl">Screen names differ between Viva.com's manual and the live portal</span>
+    <p>
+      Viva.com's own documentation and its live portal do not use identical
+      wording, and the portal also varies by language. This guide uses the
+      <b>live portal</b> names, with the documentation's name in brackets where
+      they differ. If a menu still does not match, look for the item in the same
+      position rather than the same word.
+    </p>
+  </div>
+
+  <div class="warn">
+    <span class="lbl">If you only use Viva card terminals today</span>
+    <p>
+      A Viva.com contract is activated per product. If you signed up for physical
+      card terminals in your restaurant, <b>online payments may not be switched on
+      yet</b> — and the credentials used by a terminal are not the same ones used
+      here. You do not need a new contract, but you may need to ask Viva.com
+      support to enable online payments for your account. Do this first; the rest
+      of this guide depends on it.
+    </p>
+  </div>
+
+  <div class="note">
+    <span class="lbl">Where the money goes</span>
+    <p>
+      Payments are collected by <b>your own</b> Viva.com account and paid out by
+      Viva.com under your existing agreement and pricing. Sciometa never holds
+      your funds. Refunds are issued from the dashboard and settle back through
+      the same account.
+    </p>
+  </div>
+</div>
+
+<!-- ───────────── PART A ───────────── -->
+<div class="section">
+  <h2>2. Part A — Set up Viva.com</h2>
+  <p class="lede">
+    You will create one <b>payment source</b> (the destination your Table Order
+    sales are booked to), then copy three values out of the portal.
+  </p>
+
+  <h3>Step A1 — Open the payment sources list</h3>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-title">Log in and choose the right account</div>
+    </div>
+    <p>
+      Sign in to Viva.com — <a href="https://www.viva.com">live</a> for real
+      payments, or <a href="https://demo.viva.com">demo</a> for testing — and
+      select the account you want the money paid into.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-title">Click <b>Sales</b> in the left menu</div>
+    </div>
+    <figure>
+      <img class="mid" src="assets/viva-guide/V2-SELF-SalesSubMenu.png" alt="Viva.com Sales menu">
+      <figcaption>Viva.com portal — the Sales section in the left navigation.</figcaption>
+    </figure>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-title">Go to <b>Online payments → Websites / Applications</b></div>
+    </div>
+    <p>
+      Viva.com's documentation calls this <i>Websites/Apps</i>; the live portal
+      says <b>Websites / Applications</b>. Both are the same screen.
+    </p>
+    <figure class="wide-fig">
+      <img class="wide" src="assets/viva-guide/portal-payment-sources.png" alt="Websites / Applications list">
+      <figcaption>
+        The live portal. Each row is one payment source — here <b>2844 / QR Order</b>,
+        Active and linked to the Primary account. A new account shows only
+        <i>Default</i>. Account details are blacked out.
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div class="step-title">Click <b>Add a website/app</b>, top right</div>
+    </div>
+    <p>
+      This opens the New Payment Source dialog covered in Step&nbsp;A2.
+    </p>
+  </div>
+
+  <h3>Step A2 — Fill in the New Payment Source dialog</h3>
+
+  <div class="pair">
+    <figure>
+      <img src="assets/viva-guide/V2-SELF-NewPaymentSource.png" alt="New Payment Source dialog, empty">
+      <figcaption>The empty dialog. The four-digit <b>Code</b> top-left is your Source Code.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/viva-guide/portal-edit-source.png" alt="A completed payment source">
+      <figcaption>
+        A real, working source — the same dialog after saving. Use this as your
+        reference for what the finished result should look like.
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="note">
+    <span class="lbl">Use the right-hand example as your model</span>
+    <p>
+      That is a live Table Order source: Source name <code>QR Order</code>,
+      Protocol <b>HTTPS</b>, Domain <code>pos.sciometa.com</code>, Integration
+      method <b>Redirection/Native Checkout v2</b>, and the two return URLs
+      below it. Copy that shape and you will not go wrong.
+    </p>
+  </div>
+
+  <table>
+    <tr><th style="width:32%">Field</th><th>What to enter</th></tr>
+    <tr>
+      <td class="wrap">Code</td>
+      <td>A four-digit number, generated for you. <b>This is your Source Code —
+          write it down</b>, you will need it in Part B. You may change it if you prefer.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Source Name</td>
+      <td>A name you will recognise in Viva.com reports. We suggest
+          <code>Table Order</code> or <code>QR Ordering</code>.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Linked account</td>
+      <td>The Viva.com account (wallet) the money is paid into.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Protocol</td>
+      <td>Select <b>HTTPS</b>.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Domain Name</td>
+      <td>Enter <code>pos.sciometa.com</code> — the domain of <b>your Table Order
+          ordering page</b>, not your restaurant's marketing website. No
+          <code>https://</code> and no trailing slash. See the warning below.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Integration method</td>
+      <td>Leave as <b>Redirection/Native Checkout v2</b>.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Company Logo</td>
+      <td>Your logo, transparent PNG, up to 100&nbsp;KB (about 128×128&nbsp;px).
+          Shown on the payment page, so guests recognise who they are paying.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Success URL</td>
+      <td>The domain is filled in for you; type
+          <code>order?payment=success</code> in the box beside it.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Error URL<br><span style="font-weight:400;color:var(--ink-faint)">(“Failure URL” in the docs)</span></td>
+      <td>Type <code>order?payment=cancelled</code> in the box beside the domain.</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <span class="lbl">If your ordering page is on a different domain</span>
+    <p>
+      The values above are the standard Sciometa setup. If your restaurant has
+      been given its own ordering domain, substitute it in all three places
+      (Domain Name, Success URL, Error URL) and keep the two paths unchanged.
+      Ask Sciometa support if you are unsure which applies to you.
+    </p>
+  </div>
+
+  <div class="stop">
+    <span class="lbl">The two fields people get wrong</span>
+    <p>
+      <b>Integration method</b> must stay on <i>Redirection/Native Checkout v2</i>.
+      Choosing <i>Native/Pay with viva.com Checkout</i> will stop payments working.
+    </p>
+    <p style="margin-top:2mm">
+      <b>Domain Name</b> must be the domain of your <i>ordering page</i>. Entering
+      your restaurant's ordinary website here is the single most common mistake,
+      and payments will be rejected. If you are unsure, ask Sciometa support
+      before you click Create.
+    </p>
+  </div>
+
+  <p>
+    Click <b>Create</b> when the form is complete.
+  </p>
+
+  <div class="warn">
+    <span class="lbl">Viva.com reviews your payment source</span>
+    <p>
+      The dialog lists conditions for approval — a publicly reachable domain, a
+      privacy policy, terms and conditions covering returns and cancellations,
+      visible customer service contact details, and the viva.com logo on payment
+      screens. Your source may need Viva.com's approval before it accepts live
+      payments. You can continue with Part B in the meantime, but test with the
+      demo environment until approval comes through.
+    </p>
+  </div>
+</div>
+
+<!-- ───────────── PART A2: credentials ───────────── -->
+<div class="section">
+  <h2>3. Part A (continued) — Copy your credentials</h2>
+  <p class="lede">
+    You now need two more values: a <b>Client ID</b> and a <b>Client Secret</b>.
+    Together with the Source Code from Step&nbsp;A2, that is everything.
+  </p>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-title">Go to <b>Settings → API IDs</b></div>
+    </div>
+    <p>
+      Viva.com's documentation calls this page <i>API Access</i>; the live portal
+      lists it as <b>API IDs</b> under Settings.
+    </p>
+    <figure class="wide-fig">
+      <img class="wide" src="assets/viva-guide/portal-api-ids.png" alt="Settings API IDs page">
+      <figcaption>
+        The live API IDs page. All identifiers are blacked out — yours will show
+        real values. Note the <b>two separate Client IDs</b>.
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="stop">
+    <span class="lbl">There are two Client IDs — take the Smart Checkout one</span>
+    <p>
+      This page lists <b>POS API IDs</b> and <b>Smart Checkout IDs</b>, each with
+      its own Client ID that looks much the same. Table Order needs the one under
+      <b>Smart Checkout IDs</b>. The POS API Client ID belongs to physical card
+      terminals and will not work here — it fails at sign-in with no useful
+      error, which makes this an expensive mistake to debug.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-title">Get the Client Secret under <b>Smart Checkout IDs</b></div>
+    </div>
+    <p>
+      The Client ID is shown on the page. The Secret is not — see below.
+    </p>
+  </div>
+
+  <div class="stop">
+    <span class="lbl">The Client Secret can never be read back</span>
+    <p>
+      Viva.com shows a Secret <b>once, at the moment it is created</b>. Afterwards
+      the page only offers
+      <i>“Forgot your secret code? Create a new one.”</i> — so a Secret that is
+      already set still looks like no Secret at all. That is normal and does not
+      mean anything is broken.
+    </p>
+    <p style="margin-top:2mm">
+      If you do not have your Secret saved, click that link to generate a new one
+      and <b>copy it before closing the dialog</b>. Be aware that doing so
+      <b>immediately invalidates the previous Secret</b>: anything still using
+      the old one stops working until it is updated. Treat the Secret like a
+      password — it can take payments on your account. Never send it by email
+      or chat.
+    </p>
+  </div>
+
+  <div class="warn">
+    <span class="lbl">The Secret is required — there is no way around it</span>
+    <p>
+      Sciometa POS will not accept a Viva.com setup without all three values.
+      Viva.com signs every request using the Client ID and Secret together, so a
+      missing Secret is not a partial setup that merely limits features — nothing
+      works at all, and the provider stays <i>Incomplete</i> in the dashboard.
+    </p>
+  </div>
+
+  <h3>Your checklist before Part B</h3>
+  <table>
+    <tr><th style="width:34%">Value</th><th>Where it came from</th></tr>
+    <tr><td>Client ID</td><td>Settings → API IDs → <b>Smart Checkout IDs</b> (not POS API IDs)</td></tr>
+    <tr><td>Client Secret</td><td>Settings → API IDs → <b>Smart Checkout IDs</b>, shown only when created</td></tr>
+    <tr><td>Source Code</td><td>The four-digit Code of the payment source from Step&nbsp;A2 — e.g. <code>2844</code></td></tr>
+  </table>
+</div>
+
+<!-- ───────────── TROUBLESHOOTING: ACCESS ───────────── -->
+<div class="section">
+  <h2>4. If you cannot get into the Viva.com portal</h2>
+  <p class="lede">
+    Everything in Part A happens inside Viva.com's own portal, so losing access
+    blocks the whole setup. These are the problems we have actually hit.
+  </p>
+
+  <h3>Signing in</h3>
+  <p>
+    Viva.com accepts an email address and password, and also offers
+    <b>Continue with Google</b>, <b>Apple</b> and <b>Microsoft</b>.
+  </p>
+
+  <div class="warn">
+    <span class="lbl">Google sign-in only works once it has been linked</span>
+    <p>
+      The social buttons connect an existing Viva.com account to a Google, Apple
+      or Microsoft identity — they do not create or find an account on their own.
+      If that link has never been made, <b>Continue with Google</b> will not sign
+      you in, on the website or in the mobile app.
+    </p>
+    <p style="margin-top:2mm">
+      Sign in with your email address and password first, then link the account
+      from the portal's security settings. After that the Google button works.
+      If you do not know the password, use <b>Forgot password</b> — a reset email
+      arriving also confirms that the address really is the registered one.
+    </p>
+  </div>
+
+  <table>
+    <tr><th style="width:38%">Problem</th><th>What to do</th></tr>
+    <tr>
+      <td class="wrap">Google sign-in does nothing or returns to the login page</td>
+      <td>The Google account is not linked yet. Sign in with email and password,
+          then link it.</td>
+    </tr>
+    <tr>
+      <td class="wrap">No reset email arrives</td>
+      <td>The address is probably not the registered one. Try the other
+          addresses you may have signed up with.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Password accepted, stuck at the verification code</td>
+      <td>Viva.com sends the code to the phone number registered on the account.
+          If that number has changed, only Viva.com support can fix it.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Credentials work elsewhere but not here</td>
+      <td>Check you are on the right environment: <b>demo</b> and <b>live</b> are
+          completely separate accounts and do not share logins.</td>
+    </tr>
+  </table>
+
+  <h3>“You are using test data” banner</h3>
+  <div class="warn">
+    <span class="lbl">An unverified account cannot take real payments</span>
+    <p>
+      If the portal shows an orange banner reading <i>“You are using test data,
+      please complete the verification to use all features”</i>, the account's
+      identity checks are not finished. In that state only test transactions of
+      <b>0.10</b> succeed — a normal bill will be declined even though every
+      setting is correct.
+    </p>
+    <p style="margin-top:2mm">
+      Complete Viva.com's verification before going live. This is an account
+      matter between you and Viva.com; Sciometa cannot complete it for you.
+    </p>
+  </div>
+</div>
+
+<!-- ───────────── PART B ───────────── -->
+<div class="section">
+  <h2>5. Part B — Connect it in Sciometa POS</h2>
+  <p class="lede">
+    With the three values in hand, the dashboard side takes about two minutes.
+  </p>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-title">Open <b>Self Order System → QR Online Payments</b></div>
+    </div>
+    <p>
+      In the dashboard sidebar choose <b>Self Order System</b>, then
+      <b>QR Online Payments</b> under the <b>TABLE ORDER</b> heading.
+    </p>
+    <figure class="wide-fig">
+      <img class="wide" src="assets/viva-guide/qr-online-payments.png" alt="QR Online Payments screen">
+      <figcaption>Sciometa POS — the QR Online Payments screen, before any provider is added.</figcaption>
+    </figure>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-title">Click <b>Add Provider</b>, choose <b>Viva.com</b>, then enter the three values</div>
+    </div>
+    <p>
+      Paste each value with no leading or trailing spaces, and click <b>Save</b>.
+      The Viva.com row then shows a <b>Configured</b> badge.
+    </p>
+    <div class="pair">
+      <figure>
+        <img src="assets/viva-guide/add-provider.png" alt="Add Payment Provider dialog">
+        <figcaption>Choose Viva.com — "Enter API credentials manually".</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/viva-guide/credentials-form.png" alt="Viva.com Credentials form">
+        <figcaption>Paste the Client ID, Client Secret and Source Code exactly as copied.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-title">Select Viva.com as the default provider</div>
+    </div>
+    <p>
+      Under <b>Default Payment Provider</b>, choose <b>Viva.com</b>. Saving the
+      credentials alone does not switch your guests over — this is the step that
+      makes Viva.com the provider that actually takes the payments.
+    </p>
+  </div>
+
+  <div class="note">
+    <span class="lbl">One provider is active per store</span>
+    <p>
+      You can store credentials for more than one provider, but each store takes
+      payments through exactly one of them at a time. By default every store
+      follows the organisation setting. To let one store differ, open
+      <b>Store Payment Settings</b> lower down the same screen and switch it from
+      <i>Use Organization Defaults</i> to <i>Use Store-specific Settings</i>.
+    </p>
+  </div>
+
+  <div class="note">
+    <span class="lbl">Your secret is not readable afterwards</span>
+    <p>
+      Once saved, the Client Secret is stored encrypted and is never shown again
+      in the dashboard — the field will appear blank, marked
+      <i>Saved — leave blank to keep unchanged</i>. That is normal. To change the
+      other fields without replacing the secret, simply leave it empty.
+    </p>
+  </div>
+</div>
+
+<!-- ───────────── PART C ───────────── -->
+<div class="section">
+  <h2>6. Part C — Test, then go live</h2>
+
+  <h3>Make one real payment</h3>
+  <p>
+    The only reliable test is a genuine end-to-end payment. Scan a table QR code
+    with a phone, place a small order, and pay it.
+  </p>
+  <ol>
+    <li>The phone should move to a Viva.com payment page showing your logo and
+        your restaurant's name.</li>
+    <li>Pay with a real card — a small amount such as €1 is enough.</li>
+    <li>The phone should return to your ordering page and confirm the payment.</li>
+    <li>The order should appear as paid in the dashboard, and in the kitchen.</li>
+    <li>The payment should appear in your Viva.com account, booked against the
+        payment source you named in Step&nbsp;A2.</li>
+  </ol>
+  <p>
+    Refund the test payment from the dashboard afterwards. That also confirms
+    refunds work before you need one for a real guest.
+  </p>
+
+  <div class="ok">
+    <span class="lbl">All five checks passed</span>
+    <p>
+      Viva.com is live for QR ordering. Nothing further is required — guests can
+      pay from their phones from now on.
+    </p>
+  </div>
+
+  <h3>If something does not work</h3>
+  <table>
+    <tr><th style="width:38%">What you see</th><th>Most likely cause</th></tr>
+    <tr>
+      <td class="wrap">Payment page will not open</td>
+      <td>Client ID or Client Secret is wrong, or has a stray space. Re-copy both
+          from Settings → API Access. Also check that online payments are enabled
+          on your Viva.com account.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Payment page opens, but the card is always rejected</td>
+      <td>The payment source may still be awaiting Viva.com approval, or the
+          Domain Name does not match your ordering page.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Guest pays, but the order does not show as paid</td>
+      <td>Contact Sciometa support. Payments are confirmed with Viva.com directly,
+          so the money is not lost — the order usually settles on its own shortly after.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Money arrives in the wrong account</td>
+      <td>The <i>Linked account</i> on the payment source points elsewhere.
+          Change it in the Viva.com portal.</td>
+    </tr>
+    <tr>
+      <td class="wrap">Payment works, but the wrong logo or name is shown</td>
+      <td>Update the Company Logo on the payment source in the Viva.com portal.</td>
+    </tr>
+  </table>
+
+  <h3>Ongoing</h3>
+  <ul>
+    <li><b>Pricing and payouts</b> are between you and Viva.com, under your existing
+        agreement. Sciometa does not take a cut of QR payments.</li>
+    <li><b>Refunds</b> are issued from the dashboard, in Orders, and return to the
+        guest's original card.</li>
+    <li><b>Reports</b> in Viva.com can be filtered by the Source Name you chose, which
+        is why a distinct name such as <code>Table Order</code> is worth setting —
+        it keeps QR sales separate from your in-store terminal sales.</li>
+  </ul>
+
+  <div class="note">
+    <span class="lbl">Getting help</span>
+    <p>
+      For anything in the Viva.com portal — account status, approval, pricing,
+      payouts — contact Viva.com support. For anything in the dashboard or the
+      ordering page, contact Sciometa support at
+      <a href="mailto:hello@sciometa.com">hello@sciometa.com</a>.
+    </p>
+    <p style="margin-top:2mm">
+      Never include your Client Secret in a support message to either company.
+    </p>
+  </div>
+
+  <div class="footer-note">
+    Screenshots of the Viva.com portal come from the Viva.com developer
+    documentation (developer.viva.com) and from a live Sciometa Viva.com account;
+    both remain the property of Viva.com. Account identifiers, API keys and Client
+    IDs in the live captures have been permanently blacked out.
+    Dashboard screenshots are from Sciometa POS and show test data only.
+    Viva.com may change its portal without notice; if a screen differs from this
+    guide, the portal is correct — please tell us so we can update it.
+  </div>
+</div>
+
+</div><!-- /.flow -->
+
+</body>
+</html>
