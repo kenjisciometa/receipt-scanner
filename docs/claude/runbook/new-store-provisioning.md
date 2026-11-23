@@ -2,7 +2,18 @@
 
 **作成 2026-11-16** / 読み手: 社内
 初版は **Forno by Casa Italia**（Train Factory 共通QR）の実作業から起こしたもの。
-実例: `marketing/docs/claude/prospects/train-factory/Docs/forno-setup-plan.md`
+実例: `marketing/docs/claude/prospects/train-factory/Docs/onboarding/forno-setup-plan.md`
+
+> 🔴 **正典は
+> [`marketing/docs/claude/prospects/train-factory/Docs/onboarding/SETUP-CANON.md`](../../../marketing/docs/claude/prospects/train-factory/Docs/onboarding/SETUP-CANON.md)。**
+> **2026-11-17 以降の新規組織はそちらに従う。** 本書は org/store/税率/商品/
+> トライアルの**手順書**として引き続き有効だが、以下は正典側が裁定する:
+>
+> | 項目 | 理由 |
+> |---|---|
+> | **写真・画像圧縮** | 本書には記述が**無い**（正典 §A〜§C） |
+> | **TOS 公開前の検収** | 公開可否の判定基準（正典 §D） |
+> | **`tax_setting_id` の扱い** | 本書 §5 の「両方入れる」は実装と違う（正典 §E-2） |
 
 > **適用範囲**: 弊社がセットアップを代行して店舗に引き渡す新規アカウント。
 > org / store / 税率 / 商品 / トライアルを一通り作る。
@@ -139,6 +150,13 @@ insert into tax_settings (organization_id, name, rate, is_default, is_active) va
 🔴 **`tax_setting_id` は表示ラベルで、計算に使うのは `products.tax_rate`。**
 両方入れる。片方だけだと**レシートの法定内訳が狂う**。
 
+> ⚠️ **「両方入れる」は実装と違う**（正典 §E-2）。
+> `import-product-master.ts` は該当レートの `tax_settings` 行が**あるときだけ**
+> リンクし、無ければ **null のまま残す**（"never inventing one"）。
+> 計算と法定内訳は `products.tax_rate` が担保するので、
+> **`tax_setting_id` が null でも公開できる。**
+> ただし本節を先に実行して主要レートの行を作っておくこと（この順序は正しい）。
+
 ---
 
 ## 6. store を作成
@@ -225,9 +243,24 @@ npx tsx scripts/qopla-import/import-product-master.ts \
 - **required な選択肢で候補リストが未入手のもの**
   → **空の required グループは注文を進行不能にする**
 
+### 🔴 写真はこのスクリプトでは入らない
+
+`import-product-master.ts` に `image` の参照は**1件も無い**。写真は**別作業**で、
+手順は[正典 §A〜§C](../../../marketing/docs/claude/prospects/train-factory/Docs/onboarding/SETUP-CANON.md)。
+ここで押さえるべき点だけ:
+
+- **`POST /api/upload-image` は圧縮しない。** 圧縮はブラウザ側（Canvas）の責務なので、
+  **スクリプトから叩くと無圧縮で入る** → 自分で sharp を通す（`product` = 800 fit-inside / q85）
+- `products.image_url` は**相対パスで保存**（絶対URLは `/img` プロキシを外して Storage 直撃）
+- **写真0のカテゴリは TOS でテキスト一覧に落ちる**（`MenuView.tsx` の `asList`）
+  → 共通QRで公開するなら全カテゴリに1枚以上
+
 ---
 
 ## 9. 商品投入の検証（SQL）
+
+> ⚠️ **写真の検査を含む拡張版が[正典 §D-1](../../../marketing/docs/claude/prospects/train-factory/Docs/onboarding/SETUP-CANON.md)にある。**
+> 公開前の検収はそちらを使う。
 
 ```sql
 -- カテゴリ単位で税率が単一か / 本数 / 説明の有無
