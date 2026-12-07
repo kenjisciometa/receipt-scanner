@@ -29,9 +29,12 @@
 | 07 | [self-filing-review.md](07-self-filing-review.md) | **本人申請（弁護士なし）のレビュー**。穴・代替手段・外せない専門家 |
 | 08 | [startup-code-pitch.md](08-startup-code-pitch.md) | ✍️ **EE Startup Code のピッチ本文**（英語・そのまま提出可） |
 | 09 | [attachment-capture-guide.md](09-attachment-capture-guide.md) | 📎 **添付資料の撮影・取得ガイド**（スクショ自動撮影／店舗写真／デモ） |
+| 10 | [dealum-form-answers.md](10-dealum-form-answers.md) | 📝 **Dealum の実設問と提出した文面**（英語・再利用可） |
+| 11 | [application-log.md](11-application-log.md) | 📌 **進捗ログ**。今どこにいるか・次の期限 ← **まずここ** |
 
-**→ 作業を進めるときは [06番](06-subsidiary-application-plan.md)（実行計画）と
-[07番](07-self-filing-review.md)（本人申請での注意点）を見る。**
+**→ 現在地と次の期限は [11番](11-application-log.md)。**
+作業の全体計画は [06番](06-subsidiary-application-plan.md)、
+本人申請での注意点は [07番](07-self-filing-review.md)。
 00〜05 は前提と根拠の資料。
 
 **方針: 弁護士を介さず本人申請する。** ただし 07番 §8 のとおり
